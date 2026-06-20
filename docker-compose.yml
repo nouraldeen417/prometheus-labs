@@ -1,0 +1,48 @@
+networks:
+  monitor:
+    driver: bridge
+
+services:
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    networks:
+      - monitor
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    restart: unless-stopped
+
+  spring-app:
+    image: spring-prometheus-demo:v1
+    container_name: spring-app
+    networks:
+      - monitor
+    ports:
+      - "6666:6666"
+    restart: unless-stopped
+
+  nodejs-app:
+    build: ./nodejs-app-for-prometheus
+    container_name: nodejs-app
+    networks:
+      - monitor
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    networks:
+      - monitor
+    ports:
+      - "8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+    restart: unless-stopped

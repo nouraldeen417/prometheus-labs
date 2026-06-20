@@ -296,8 +296,35 @@ To generate traffic for these to show something meaningful before taking a scree
 ```bash
 for i in {1..20}; do curl -s localhost:5000/ > /dev/null; sleep 1; done
 ```
+---
 
+## lab-2 — Run java + node js  + cAdvisor (Docker Compose)
+
+```bash
+docker compose up -d
+```
 
 ---
+
+## 03 — Verify Targets
+
+```bash
+curl localhost:9090/api/v1/targets
+```
+
+Or open `http://localhost:9090/targets` in browser.
+
+---
+
+## 04 — PromQL
+
+```promql
+up
+```
+
+![alt text](./screenshots/all%20targets.png)
+
+---
+
 
 
