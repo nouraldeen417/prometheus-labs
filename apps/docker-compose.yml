@@ -1,0 +1,23 @@
+networks:
+  monitor:
+    external: true
+
+services:
+
+  spring-app:
+    image: spring-prometheus-demo:v1
+    container_name: spring-app
+    networks:
+      - monitor
+    ports:
+      - "6666:6666"
+    restart: unless-stopped
+
+  nodejs-app:
+    image: nodejs-app:latest 
+    container_name: nodejs-app
+    networks:
+      - monitor
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

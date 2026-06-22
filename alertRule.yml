@@ -1,0 +1,30 @@
+groups:
+  - name: server_alerts
+    rules:
+
+      - alert: HighCPULoad
+        expr: system_load > 2
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU load on {{ $labels.instance }}"
+          description: "System load is {{ $value }}"
+
+      - alert: HighMemoryUsage
+        expr: memory_used_kb > 1500000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on {{ $labels.instance }}"
+          description: "Memory used: {{ $value }} KB"
+
+      - alert: HighDiskUsage
+        expr: disk_used_percent > 80
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High disk usage on {{ $labels.instance }}"
+          description: "Disk used: {{ $value }}%"

@@ -326,5 +326,136 @@ up
 
 ---
 
+# Final Lab: Pushgateway, Alertmanager, Grafana, cAdvisor, and App Monitoring
 
+## Architecture
+
+```
+lab/
+├──
+│  ├── docker-compose.yml       # prometheus + pushgateway + alertmanager + grafana + cadvisor
+│  ├── prometheus.yml
+│  ├── alert-rules.yml
+│  └── alertmanager.yml
+└── apps/
+    ├── python-app.py
+    ├── docker-compose.yml       # nodejs + java
+    ├── spring-prometheus-demo/
+    └── nodejs-app-for-prometheus/
+    
+```
+
+---
+
+## 01 — Start Monitoring Stack
+
+```bash
+docker compose up -d
+```
+
+
+---
+
+## 02 — Start Apps
+
+```bash
+cd ./apps
+docker compose up -d
+```
+
+![alt text](./screenshots/docker.png)
+
+---
+
+## 03 — Pushgateway
+
+Run the script to push metrics:
+
+```bash
+bash script-pushgw.sh
+```
+
+Verify metrics were pushed at `http://localhost:9091`
+
+Or via curl:
+```bash
+curl http://localhost:9091/metrics | grep system_load
+```
+
+Query in Prometheus `http://localhost:9090/graph`:
+```promql
+system_load
+memory_used_kb
+disk_used_percent
+```
+
+
+
+---
+
+## 04 — Verify All Targets
+
+Go to `http://localhost:9090/targets` — all targets should be **UP**.
+
+```promql
+up
+```
+![alt text](./screenshots/targets2.png)
+
+---
+
+## 05 — Alertmanager
+
+Alert rules are in `alert-rules.yml` and fire based on pushed metrics:
+
+| Alert | Condition |
+|---|---|
+| HighCPULoad | `system_load > 2` |
+| HighMemoryUsage | `memory_used_kb > 1500000` |
+| HighDiskUsage | `disk_used_percent > 80` |
+
+To trigger manually, lower threshold in `alert-rules.yml` temporarily:
+```yaml
+expr: system_load > 0.1
+```
+
+Reload Prometheus:
+```bash
+docker kill --signal=HUP prometheus
+```
+
+Check alerts firing at `http://localhost:9090/alerts`
+
+![alt text](./screenshots/alarms.png)
+
+---
+
+## 06 — Notifications
+
+Alerts are sent to **Slack**, **Telegram**, and **Gmail** via `alertmanager.yml`.
+
+Verify Alertmanager received alerts at `http://localhost:9093`
+
+```bash
+docker logs alertmanager
+```
+
+![alt text](./screenshots/mail.png)
+![alt text](./screenshots/slack.png)
+![alt text](./screenshots/telegram.jpeg)
+
+---
+
+## 07 — Grafana
+
+Open `http://localhost:3000` — default login: `admin / admin`
+
+1. Add Prometheus as data source: `http://prometheus:9090`
+2. Create dashboard with panels:
+   - `system_load`
+   - `memory_used_kb`
+   - `disk_used_percent`
+   - `up` — all targets health
+
+![alt text](./screenshots/grafana.png)
 

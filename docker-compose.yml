@@ -1,7 +1,6 @@
 networks:
   monitor:
-    driver: bridge
-
+    external: true
 services:
 
   prometheus:
@@ -13,24 +12,36 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./alertRule.yml:/etc/prometheus/alert-rules.yml
     restart: unless-stopped
 
-  spring-app:
-    image: spring-prometheus-demo:v1
-    container_name: spring-app
+  pushgateway:
+    image: prom/pushgateway:latest
+    container_name: pushgateway
     networks:
       - monitor
     ports:
-      - "6666:6666"
+      - "9091:9091"
     restart: unless-stopped
 
-  nodejs-app:
-    build: ./nodejs-app-for-prometheus
-    container_name: nodejs-app
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: alertmanager
     networks:
       - monitor
     ports:
-      - "8000:8000"
+      - "9093:9093"
+    volumes:
+      - ./alertManager.yml:/etc/alertmanager/alertmanager.yml
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    networks:
+      - monitor
+    ports:
+      - "3000:3000"
     restart: unless-stopped
 
   cadvisor:
